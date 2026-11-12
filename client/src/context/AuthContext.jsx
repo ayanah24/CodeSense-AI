@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { setCsrfToken, getCsrfToken } from "../api/client.js";
 
 const API= import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -13,6 +14,9 @@ export function AuthProvider({children}){
         fetch(`${API}/auth/me`,{credentials:'include'})
         .then(r=>r.ok?r.json():null)
         .then(data=>{
+            if (data?.csrfToken) {
+                setCsrfToken(data.csrfToken);
+            }
             setUser(data || false);
             setLoading(false);
         })
@@ -23,9 +27,11 @@ export function AuthProvider({children}){
     },[]);
 
     async function logout(){
+        const csrfToken = getCsrfToken();
         await fetch(`${API}/auth/logout`,{
             method:'POST',
             credentials:'include',
+            headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : {},
         });
         setUser(false);
     }

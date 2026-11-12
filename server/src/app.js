@@ -17,6 +17,7 @@ import reviewRoutes from './routes/reviews.js';
 import manualRoutes from './routes/manual.js';
 import authRoutes from './routes/authRoutes.js';
 import { authMiddleware } from './middleware/authMiddleware.js';
+import { csrfProtection } from './middleware/csrfProtection.js';
 
 import repoRoutes from './routes/repoRoutes.js';
 import { generateEmbedding } from './services/embeddingService.js';
@@ -56,6 +57,7 @@ app.use((req, res, next) => {
 });
 
 app.use(cookieParser());
+app.use(csrfProtection);
 app.use(passport.initialize());
 
 // ROUTES 

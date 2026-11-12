@@ -159,7 +159,7 @@ PINECONE_INDEX=codesense-index
 
 # Security & Secrets
 JWT_SECRET=your_production_jwt_secret_key
-ENCRYPTION_KEY=32_byte_hex_string_for_aes_256_cbc
+TOKEN_ENCRYPTION_KEY=64_character_hex_string_32_bytes_for_aes_256_gcm
 NODE_ENV=production
 EOF
 ```
@@ -328,7 +328,7 @@ sudo certbot renew --dry-run
 ## 6. Application Security Hardening
 
 - **HMAC Verification**: Raw webhook request bodies are validated against `GITHUB_WEBHOOK_SECRET` using HMAC SHA-256 (`X-Hub-Signature-256`).
-- **AES-256-CBC Encryption**: OAuth tokens stored in MongoDB are encrypted at rest using AES-256-CBC algorithms.
+- **AES-256-GCM Encryption**: OAuth tokens stored in MongoDB are encrypted at rest using authenticated AES-256-GCM algorithms.
 - **SHA-256 Hashed API Keys**: Headless CI/CD API keys (`csk_live_...`) are stored strictly as SHA-256 hashes.
 - **HTTP-Only Cookies**: JWT tokens are issued with `HttpOnly`, `SameSite=Lax`, and `Secure` flags.
 - **Rate Limiting**: Express middleware throttles key generation (`/api/keys`) and API review triggers (`/api/v1/review`).

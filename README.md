@@ -28,7 +28,7 @@
 
 ### 🔐 Authentication & Security
 - **GitHub OAuth 2.0**: One-click authentication via Passport.js.
-- **AES-256-CBC Encryption**: User OAuth tokens are encrypted before being saved to MongoDB.
+- **AES-256-GCM Authenticated Encryption**: User OAuth tokens are encrypted with authenticated AES-256-GCM before being saved to MongoDB.
 - **JWT Sessions**: Secure session handling using HTTP-only cookies and Redis session storage.
 - **API Key Management (`csk_live_...`)**: Cryptographically generated API keys hashed with SHA-256 at rest for secure CI/CD authentication.
 
@@ -218,7 +218,7 @@ PINECONE_INDEX=codesense-index
 
 # Security
 JWT_SECRET=your_super_secret_jwt_key
-ENCRYPTION_KEY=32_byte_hex_string_for_aes_256_cbc
+TOKEN_ENCRYPTION_KEY=64_character_hex_string_32_bytes_for_aes_256_gcm
 NODE_ENV=development
 ```
 
@@ -480,7 +480,7 @@ For complete, step-by-step instructions on setting up AWS EC2, DuckDNS, Nginx re
 
 ### Key Security Features Included:
 - **HMAC Payload Verification**: `/webhook` verifies raw body signatures against `GITHUB_WEBHOOK_SECRET` using SHA-256.
-- **Tokens Encrypted at Rest**: User GitHub OAuth tokens are encrypted using **AES-256-CBC** before being persisted in MongoDB.
+- **Tokens Encrypted at Rest**: User GitHub OAuth tokens are encrypted using authenticated **AES-256-GCM** before being persisted in MongoDB.
 - **Hashed API Keys**: API keys (`csk_live_...`) are saved strictly as **SHA-256 hashes**.
 - **HTTP-Only Cookies**: JWT authentication tokens are stored in `HttpOnly`, `SameSite=Lax`, `Secure` cookies.
 - **Rate Limiting & Helmet Headers**: Express endpoints use strict rate limits and security headers to prevent brute-force attacks.

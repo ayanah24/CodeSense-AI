@@ -1,10 +1,5 @@
 // client/src/api/repos.js
-import axios from 'axios';
-
-const api = axios.create({
-  baseURL:         import.meta.env.VITE_API_URL || 'http://localhost:3000',
-  withCredentials: true,
-});
+import api from './client.js';
 
 const API_BASE = '/api';
 
@@ -27,5 +22,10 @@ export async function connectRepo(githubRepoId, repoName) {
 
 export async function disconnectRepo(repoId) {
   const res = await api.post(`${API_BASE}/repos/disconnect`, { repoId });
+  return res.data;
+}
+
+export async function indexRepo(repoId) {
+  const res = await api.post(`${API_BASE}/repos/${repoId}/index`);
   return res.data;
 }

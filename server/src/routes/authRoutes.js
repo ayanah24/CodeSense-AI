@@ -2,6 +2,7 @@ import express from 'express';
 import passport from 'passport';
 import { signToken, SESSION_TTL } from '../utils/jwt.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
+import { generateCsrfToken } from '../utils/csrf.js';
 import redisConnection from '../config/redis.js';
 import User from '../models/User.js';
 
@@ -40,6 +41,14 @@ router.get('/github/callback',
         maxAge: SESSION_TTL * 1000,
       });
 
+      const csrfToken = generateCsrfToken();
+      res.cookie('XSRF-TOKEN', csrfToken, {
+        httpOnly: false,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: SESSION_TTL * 1000,
+      });
+
       res.redirect(`${process.env.CLIENT_URL}/dashboard`);
 
     } catch (err) {
@@ -56,10 +65,23 @@ router.get('/token', authMiddleware, (req, res) => {
 });
 
 
+// GET /auth/csrf-token: issue CSRF token and set XSRF-TOKEN cookie
+router.get('/csrf-token', (req, res) => {
+  const csrfToken = generateCsrfToken();
+  res.cookie('XSRF-TOKEN', csrfToken, {
+    httpOnly: false,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: SESSION_TTL * 1000,
+  });
+  res.json({ csrfToken });
+});
+
 router.post('/logout', authMiddleware, async (req, res) => {
   try {
     await redisConnection.del(`session:${req.user.jti}`);
     res.clearCookie('token');
+    res.clearCookie('XSRF-TOKEN');
     res.json({ message: 'Logged out successfully' });
   } catch (err) {
     res.status(500).json({ error: 'Logout failed' });
@@ -75,6 +97,14 @@ router.get('/me', authMiddleware, async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
+    const csrfToken = generateCsrfToken();
+    res.cookie('XSRF-TOKEN', csrfToken, {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: SESSION_TTL * 1000,
+    });
+
     res.json({
       userId: user._id.toString(),
       username: user.username,
@@ -82,6 +112,7 @@ router.get('/me', authMiddleware, async (req, res) => {
       avatarUrl: user.avatarUrl,
       role: user.role,
       email: user.email,
+      csrfToken,
     });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch user' });

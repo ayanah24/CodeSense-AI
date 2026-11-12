@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import { setCsrfToken, getCsrfToken } from '../api/client.js';
 
 const features = [
   { icon: '🧠', title: 'Focused, multi-agent analysis', desc: 'Specialist agents examine security, logic, and code quality in parallel, surfacing focused findings instead of generic feedback.' },
@@ -53,7 +54,12 @@ export default function Landing() {
   useEffect(() => {
     fetch(`${API}/auth/me`, { credentials: 'include' })
       .then(r => r.ok ? r.json() : null)
-      .then(data => setUser(data || false))
+      .then(data => {
+        if (data?.csrfToken) {
+          setCsrfToken(data.csrfToken);
+        }
+        setUser(data || false);
+      })
       .catch(() => setUser(false));
   }, []);
 
@@ -64,9 +70,11 @@ export default function Landing() {
 
   // Logout — call API then refresh
   async function handleLogout() {
+    const csrfToken = getCsrfToken();
     await fetch(`${API}/auth/logout`, {
       method: 'POST',
       credentials: 'include',
+      headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : {},
     });
     setUser(false);
   }

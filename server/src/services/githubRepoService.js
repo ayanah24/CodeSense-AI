@@ -67,7 +67,7 @@ async function registerWebhook(encryptedToken, repoFullName) {
           url: process.env.WEBHOOK_URL,
           content_type: 'json',
           secret: process.env.GITHUB_WEBHOOK_SECRET,
-          insecure_ssl: '1',
+          insecure_ssl: process.env.GITHUB_WEBHOOK_INSECURE_SSL === '1' ? '1' : '0',
         },
       },
       { headers: getGitHubHeaders(encryptedToken) }
