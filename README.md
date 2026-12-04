@@ -492,7 +492,8 @@ For complete, step-by-step instructions on setting up AWS EC2, DuckDNS, Nginx re
 | Method | Endpoint | Authentication | Description |
 |---|---|---|---|
 | `GET` | `/` | None | Server health ping |
-| `GET` | `/api/health` | None | Service dependencies status check (MongoDB, Redis, Gemini, GitHub) |
+| `GET` | `/api/health` | None | Minimal server health status |
+| `GET` | `/api/health/details` | Internal Token (`x-health-token` / `Bearer`) | Detailed dependency health status (MongoDB, Redis, integrations) |
 | `GET` | `/auth/github` | None | Initiates GitHub OAuth 2.0 flow |
 | `GET` | `/auth/github/callback` | None | OAuth callback handler; issues JWT cookie |
 | `GET` | `/auth/me` | JWT Cookie | Retrieves logged-in user profile |

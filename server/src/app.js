@@ -23,6 +23,7 @@ import repoRoutes from './routes/repoRoutes.js';
 import { generateEmbedding } from './services/embeddingService.js';
 import reviewApiRoutes from "./routes/reviewApiRoutes.js";
 import apiKeyRoutes from "./routes/apiKeyRoutes.js";
+import healthRoutes from "./routes/healthRoutes.js";
 
 initPassport();
 
@@ -92,33 +93,8 @@ const apiKeyAuthLimiter = rateLimit({
 });
 app.use("/api/v1/review", apiKeyAuthLimiter, reviewApiRoutes);
 
-// Health check
-app.get('/api/health', async (req, res) => {
-  const checks = {};
-
-  // MongoDB
-  try {
-    const mongoose = await import('mongoose');
-    checks.mongodb = mongoose.default.connection.readyState === 1 ? 'ok' : 'disconnected';
-  } catch (e) { checks.mongodb = `error: ${e.message}`; }
-
-  // Redis
-  try {
-    const { default: redis } = await import('./config/redis.js');
-    await redis.ping();
-    checks.redis = 'ok';
-  } catch (e) { checks.redis = `error: ${e.message}`; }
-
-  // Gemini API key
-  const geminiKey = process.env.GEMINI_API_KEY;
-  checks.geminiKey = geminiKey ? (geminiKey.length > 10 ? 'set' : 'too short') : 'missing';
-
-  // Webhook URL
-  checks.webhookUrl = process.env.WEBHOOK_URL || 'missing';
-
-  const allOk = checks.mongodb === 'ok' && checks.redis === 'ok';
-  res.status(allOk ? 200 : 500).json({ ok: allOk, checks });
-});
+// Health check (minimal public status; detailed checks require internal auth)
+app.use('/api/health', healthRoutes);
 
 app.use('/auth', authRoutes);
 app.use('/webhook', webhookRoutes);
