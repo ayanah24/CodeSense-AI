@@ -5,7 +5,7 @@ import { generateEmbedding, generateEmbeddings } from './embeddingService.js';
 export async function upsertChunks(repoId, chunks) {
     if (!chunks || chunks.length === 0) {
         console.warn(`upsertChunks: no chunks to upsert for repo ${repoId} — skipping.`);
-        return vectors.length;
+        return { total: 0 };
     }
     try {
         //convert all chunks to vectors

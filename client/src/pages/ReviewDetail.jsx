@@ -40,7 +40,7 @@ export default function ReviewDetail() {
           <div style={{ fontSize: 11, color: 'var(--muted-foreground)', marginBottom: 6 }}>
             <span style={{ fontFamily: 'monospace' }}>#{review.prNumber}</span> • {review.repoName}
           </div>
-          <h1 style={{ fontSize: 22, fontWeight: 600, color: '#fff', marginBottom: 6 }}>{review.PrTitle}</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 600, color: '#fff', marginBottom: 6 }}>{review.prTitle}</h1>
           <p style={{ fontSize: 13, color: 'var(--muted-foreground)' }}>by {review.author}</p>
         </div>
 
@@ -96,12 +96,12 @@ export default function ReviewDetail() {
           </section>
         )}
 
-        {/* Positives — NOTE: schema field is "positive" not "positives" */}
-        {review.positive?.length > 0 && (
+        {/* Positives */}
+        {review.positives?.length > 0 && (
           <section>
             <h2 style={{ fontSize: 17, fontWeight: 600, color: '#fff', marginBottom: 12 }}>What's Working Well</h2>
             <ul style={{ borderRadius: 10, border: '1px solid var(--border)', background: 'var(--card)', padding: '16px 20px', listStyle: 'none' }}>
-              {review.positive.map((p, i) => (
+              {review.positives.map((p, i) => (
                 <li key={i} style={{ display: 'flex', gap: 8, fontSize: 13, color: 'var(--foreground)', marginBottom: 8 }}>
                   <span style={{ color: 'var(--success)' }}>✓</span> {p}
                 </li>

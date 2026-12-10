@@ -54,7 +54,7 @@ export async function indexRepo(repoId, repoFullName, userId) {
     console.log(`Total chunks to index: ${allChunks.length}`);
 
     //step5 upsert all chunks to pinecone
-    const totalIndexed = await upsertChunks(repoId.toString(), allChunks);
+    const { total: totalIndexed = 0 } = await upsertChunks(repoId.toString(), allChunks);
     console.log(`\nIndexing complete for ${repoFullName}`);
     console.log(`Files processed: ${files.length}`);
     console.log(`Chunks indexed: ${totalIndexed}`);

@@ -66,8 +66,8 @@ router.get("/:jobId", async (req, res) => {
     // Job not in MongoDB yet — check BullMQ queue for current state
     const job = await reviewQueue.getJob(jobId);
 
-    if (!job) {
-      // Job was completed and removed from BullMQ but not found in DB — or never existed
+    if (!job || !job.data?.userId || String(job.data.userId) !== String(req.user.userId)) {
+      // Job was completed and removed from BullMQ, belongs to another user, or never existed
       return res.status(404).json({ error: "Job not found. It may have expired or the jobId is invalid." });
     }
 
