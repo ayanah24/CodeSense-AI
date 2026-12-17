@@ -58,19 +58,24 @@ function dedupeFindings(findings) {
 }
 
 function computeScore(findings) {
-    const scores = { overall: 100, security: 100, performance: 100, quality: 100, tests: 100 };
+    const scores = { overall: 100, security: 100, performance: 100, quality: 100, tests: null };
     const deduction = { critical: 15, warning: 7, suggestion: 2 };
+    const categoryForType = {
+        security: 'security',
+        performance: 'performance',
+        quality: 'quality',
+        bug: 'quality',
+        test: 'tests',
+    };
 
     for (const finding of findings) {
         const points = deduction[finding.severity] ?? deduction.suggestion;
         scores.overall = Math.max(0, scores.overall - points);
 
-        if (finding.type === "security") {
-            scores.security = Math.max(0, scores.security - points);
-        } else if (finding.type === "quality") {
-            scores.quality = Math.max(0, scores.quality - points);
-        } else if (finding.type === "bug" || finding.type === "performance") {
-            scores.performance = Math.max(0, scores.performance - points);
+        const category = categoryForType[finding.type];
+        if (category) {
+            const currentScore = scores[category] ?? 100;
+            scores[category] = Math.max(0, currentScore - points);
         }
     }
 

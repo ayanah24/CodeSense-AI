@@ -1,5 +1,6 @@
 import { callLLMJson } from "../../services/llmService.js";
 import { buildLogicReviewPrompt } from "../../prompt/logicReviewPrompt.js";
+import { validateFindings } from "../../schemas/reviewSchema.js";
 
 export async function logicReview(state) {
     const prompt = buildLogicReviewPrompt(state.diff, state.ragContext);
@@ -13,8 +14,10 @@ export async function logicReview(state) {
         return { findings: [] }
     }
 
-    if (!Array.isArray(rawFindings)) {
-        console.error("logic_review: expected array, got:", typeof rawFindings);
+    try {
+        rawFindings = validateFindings(rawFindings);
+    } catch (error) {
+        console.error("logic_review returned invalid findings:", error.message);
         return { findings: [] };
     }
 

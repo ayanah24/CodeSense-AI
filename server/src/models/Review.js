@@ -38,11 +38,11 @@ const reviewSchema = new mongoose.Schema(
          required: true
       },
       score: {
-         overall: { type: Number, required: true },
-         security: { type: Number, required: true },
-         performance: { type: Number, required: true },
-         quality: { type: Number, required: true },
-         tests: { type: Number, required: true },
+         overall: { type: Number, required: true, min: 0, max: 100 },
+         security: { type: Number, required: true, min: 0, max: 100 },
+         performance: { type: Number, required: true, min: 0, max: 100 },
+         quality: { type: Number, required: true, min: 0, max: 100 },
+         tests: { type: Number, default: null, min: 0, max: 100 },
       },
       issues: [
          {
@@ -66,6 +66,12 @@ const reviewSchema = new mongoose.Schema(
       passed: {
          type: Boolean,
          default: false,
+      },
+
+      failureReason: {
+         type: String,
+         enum: ['processing_failed'],
+         default: undefined,
       },
 
       jobId: {

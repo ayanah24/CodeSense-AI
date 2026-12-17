@@ -1,5 +1,6 @@
 import axios from 'axios';
 import buildPrompt from '../prompt/prompt.js';
+import { validateReview } from '../schemas/reviewSchema.js';
 
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
@@ -106,7 +107,7 @@ async function getCodeReview(prTitle, author, formattedDiff, codebaseContext = [
       .replace(/```/g, '')
       .trim();
 
-    return JSON.parse(cleaned);
+    return validateReview(JSON.parse(cleaned));
 
   } catch (error) {
     if (error instanceof SyntaxError) {

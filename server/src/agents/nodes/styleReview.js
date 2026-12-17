@@ -1,5 +1,6 @@
 import { callLLMJson } from "../../services/llmService.js";
 import { buildStyleReviewPrompt } from "../../prompt/styleReviewPrompt.js";
+import { validateFindings } from "../../schemas/reviewSchema.js";
 
 export async function styleReview(state) {
     const prompt = buildStyleReviewPrompt(state.diff, state.ragContext);
@@ -11,8 +12,10 @@ export async function styleReview(state) {
         return { findings: [] }
     }
 
-    if (!Array.isArray(rawFindings)) {
-        console.error("style_review: expected array,got:", typeof rawFindings)
+    try {
+        rawFindings = validateFindings(rawFindings);
+    } catch (error) {
+        console.error("style_review returned invalid findings:", error.message);
         return { findings: [] }
     }
 

@@ -1,5 +1,6 @@
 import { callLLMJson } from "../../services/llmService.js";
 import { buildSecurityReviewPrompt } from "../../prompt/securityReviewPrompt.js";
+import { validateFindings } from "../../schemas/reviewSchema.js";
 
 export async function securityReview(state) {
     const prompt = buildSecurityReviewPrompt(state.diff, state.ragContext);
@@ -13,8 +14,10 @@ export async function securityReview(state) {
         return { findings: [] };
     }
 
-    if (!Array.isArray(rawFindings)) {
-        console.error("security_review: expected array, got:", typeof rawFindings);
+    try {
+        rawFindings = validateFindings(rawFindings);
+    } catch (error) {
+        console.error("security_review returned invalid findings:", error.message);
         return { findings: [] };
     }
 

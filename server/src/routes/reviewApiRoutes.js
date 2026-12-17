@@ -50,6 +50,17 @@ router.get("/:jobId", async (req, res) => {
     });
 
     if (review) {
+      if (review.status === 'failed') {
+        return res.status(200).json({
+          jobId,
+          status: 'failed',
+          result: {
+            summary: review.summary,
+            failureReason: review.failureReason,
+          },
+        });
+      }
+
       return res.status(200).json({
         jobId,
         status: "completed",

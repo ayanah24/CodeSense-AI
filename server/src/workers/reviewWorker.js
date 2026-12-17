@@ -9,6 +9,7 @@ import User from '../models/User.js';
 import 'dotenv/config';
 import { searchSimilarChunks } from '../services/pineconeService.js';
 import { reviewGraph } from '../agents/graph.js';
+import { validateReview } from '../schemas/reviewSchema.js';
 
 await connectMongoDB();
 
@@ -24,6 +25,41 @@ function formatRagContext(codebaseContext) {
         `--- ${chunk.filePath} (lines ${chunk.startLine}-${chunk.endLine}) ---\n${chunk.content}`
     )
     .join('\n\n');
+}
+
+function failedReviewData(job) {
+  const isApiReview = job.data?.source === 'api';
+
+  return {
+    userId: job.data?.userId,
+    prNumber: isApiReview ? 0 : (job.data?.prNumber ?? 0),
+    prTitle: isApiReview ? (job.data?.repoName || 'API Review') : (job.data?.prTitle || 'Pull request review'),
+    author: isApiReview ? 'api' : (job.data?.author || 'unknown'),
+    repoName: job.data?.repoName || (isApiReview ? 'N/A' : 'unknown'),
+    commitSha: isApiReview ? 'N/A' : (job.data?.commitSha || 'unknown'),
+    summary: 'Review processing failed. Please retry the review later.',
+    score: { overall: 0, security: 0, performance: 0, quality: 0, tests: null },
+    issues: [],
+    positives: [],
+    status: 'failed',
+    passed: false,
+    failureReason: 'processing_failed',
+    jobId: String(job.id),
+  };
+}
+
+async function persistFailedReview(job) {
+  const existingReview = await Review.exists({ jobId: String(job.id) });
+  if (existingReview) return;
+
+  try {
+    await Review.create(failedReviewData(job));
+    console.log(`Saved failed review for job ${job.id}`);
+  } catch (error) {
+    if (error?.code !== 11000) {
+      console.error(`Failed to persist failed review for job ${job.id}:`, error.message);
+    }
+  }
 }
 
 const worker = new Worker(
@@ -151,7 +187,7 @@ const worker = new Worker(
       ragContext: ragContextString,
     });
 
-    const review = graphResult.finalReview;
+    const review = validateReview(graphResult.finalReview);
     console.log(`Review completed — diffType: ${graphResult.diffType}`);
 
     //Save review to MongoDB
@@ -275,9 +311,13 @@ worker.on('completed', (job, result) => {
   console.log(`✅ Job ${job.id} completed — Score: ${result.score}/100`);
 });
 
-worker.on('failed', (job, err) => {
+worker.on('failed', async (job, err) => {
   console.error(`❌ Job ${job.id} failed: ${err.message}`);
   console.error(`Attempts: ${job.attemptsMade} of ${job.opts.attempts}`);
+
+  if (job.attemptsMade >= (job.opts.attempts ?? 1)) {
+    await persistFailedReview(job);
+  }
 });
 
 worker.on('progress', (job, progress) => {

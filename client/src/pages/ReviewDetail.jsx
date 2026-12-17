@@ -55,7 +55,9 @@ export default function ReviewDetail() {
             {[['Security', review.score?.security], ['Performance', review.score?.performance], ['Quality', review.score?.quality], ['Tests', review.score?.tests]].map(([label, val]) => (
               <div key={label} style={{ borderRadius: 10, border: '1px solid var(--border)', background: 'var(--card)', padding: '14px 18px' }}>
                 <div style={{ fontSize: 11, color: 'var(--muted-foreground)', marginBottom: 6 }}>{label}</div>
-                <div style={{ fontSize: 22, fontWeight: 600, color: val >= 70 ? 'var(--success)' : 'var(--danger)' }}>{val}</div>
+                <div style={{ fontSize: 22, fontWeight: 600, color: val == null ? 'var(--muted-foreground)' : val >= 70 ? 'var(--success)' : 'var(--danger)' }}>
+                  {val == null ? 'N/A' : val}
+                </div>
               </div>
             ))}
           </div>
